@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusFlow Global</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 24px; text-align: center; }
+    .card { max-width: 420px; margin: 40px auto; background: #1e293b; padding: 24px; border-radius: 16px; }
+    .ok { color: #34d399; font-weight: 700; }
+    .err { color: #f87171; font-weight: 700; }
+    ul { text-align: left; list-style: none; padding: 0; }
+    li { padding: 8px 0; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>NexusFlow Global</h1>
+    <p id="status">Connecting to Supabase...</p>
+    <ul id="rates"></ul>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://yjvqfkydqpzdlbgosjfq.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_cwQIxx9LhDK0bsCJNmGURQ_VfWlWlKj';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function loadRates() {
+      const statusEl = document.getElementById('status');
+      const listEl = document.getElementById('rates');
+
+      const { data, error } = await db.from('fx_rates').select('*');
+
+      if (error) {
+        statusEl.className = 'err';
+        statusEl.textContent = 'Connection error: ' + error.message;
+        return;
+      }
+
+      statusEl.className = 'ok';
+      statusEl.textContent = `Connected! Loaded ${data.length} FX rates from Supabase.`;
+      listEl.innerHTML = data
+        .map(r => `<li><strong>${r.currency_code}</strong><span>${r.rate_to_usd} per 1 USD</span></li>`)
+        .join('');
+    }
+
+    loadRates();
+  </script>
+</body>
+</html>
